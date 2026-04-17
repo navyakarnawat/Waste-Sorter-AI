@@ -6,4 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./classifyRequest";
+export * from "./classifyResult";
+export * from "./classifyResultBinColor";
+export * from "./classifyResultCategory";
+export * from "./classifyResultConfidence";
+export * from "./errorResponse";
 export * from "./healthStatus";

@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ClassifyRequest,
+  ClassifyResult,
+  ErrorResponse,
+  HealthStatus,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,90 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Classifies a waste item using AI and returns disposal guidance
+ * @summary Classify a waste item
+ */
+export const getClassifyWasteUrl = () => {
+  return `/api/classify`;
+};
+
+export const classifyWaste = async (
+  classifyRequest: ClassifyRequest,
+  options?: RequestInit,
+): Promise<ClassifyResult> => {
+  return customFetch<ClassifyResult>(getClassifyWasteUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(classifyRequest),
+  });
+};
+
+export const getClassifyWasteMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof classifyWaste>>,
+    TError,
+    { data: BodyType<ClassifyRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof classifyWaste>>,
+  TError,
+  { data: BodyType<ClassifyRequest> },
+  TContext
+> => {
+  const mutationKey = ["classifyWaste"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof classifyWaste>>,
+    { data: BodyType<ClassifyRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return classifyWaste(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ClassifyWasteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof classifyWaste>>
+>;
+export type ClassifyWasteMutationBody = BodyType<ClassifyRequest>;
+export type ClassifyWasteMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Classify a waste item
+ */
+export const useClassifyWaste = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof classifyWaste>>,
+    TError,
+    { data: BodyType<ClassifyRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof classifyWaste>>,
+  TError,
+  { data: BodyType<ClassifyRequest> },
+  TContext
+> => {
+  return useMutation(getClassifyWasteMutationOptions(options));
+};

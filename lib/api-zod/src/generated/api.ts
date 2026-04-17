@@ -14,3 +14,42 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Classifies a waste item using AI and returns disposal guidance
+ * @summary Classify a waste item
+ */
+export const classifyWasteBodyCityDefault = `Mumbai`;
+
+export const ClassifyWasteBody = zod.object({
+  text: zod.string().optional().describe("Text description of the waste item"),
+  imageBase64: zod
+    .string()
+    .optional()
+    .describe("Base64-encoded image of the waste item"),
+  mimeType: zod
+    .string()
+    .optional()
+    .describe("MIME type of the image (e.g. image\/jpeg)"),
+  city: zod
+    .string()
+    .default(classifyWasteBodyCityDefault)
+    .describe("City for location-specific disposal rules"),
+});
+
+export const ClassifyWasteResponse = zod.object({
+  item: zod.string(),
+  category: zod.enum([
+    "Wet Waste",
+    "Dry Waste",
+    "Hazardous Waste",
+    "E-Waste",
+    "Sanitary Waste",
+    "Garden Waste",
+  ]),
+  bin_color: zod.enum(["Green", "Blue", "Red", "Black"]),
+  recyclable: zod.boolean(),
+  disposal_tip: zod.string(),
+  confidence: zod.enum(["high", "medium", "low"]),
+  india_specific_note: zod.string(),
+});

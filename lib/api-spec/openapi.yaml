@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: classify
+    description: Waste classification operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /classify:
+    post:
+      operationId: classifyWaste
+      tags: [classify]
+      summary: Classify a waste item
+      description: Classifies a waste item using AI and returns disposal guidance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassifyRequest"
+      responses:
+        "200":
+          description: Classification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassifyResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,68 @@ components:
           type: string
       required:
         - status
-
+    ClassifyRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Text description of the waste item
+        imageBase64:
+          type: string
+          description: Base64-encoded image of the waste item
+        mimeType:
+          type: string
+          description: MIME type of the image (e.g. image/jpeg)
+        city:
+          type: string
+          description: City for location-specific disposal rules
+          default: Mumbai
+      required: []
+    ClassifyResult:
+      type: object
+      properties:
+        item:
+          type: string
+        category:
+          type: string
+          enum:
+            - Wet Waste
+            - Dry Waste
+            - Hazardous Waste
+            - E-Waste
+            - Sanitary Waste
+            - Garden Waste
+        bin_color:
+          type: string
+          enum:
+            - Green
+            - Blue
+            - Red
+            - Black
+        recyclable:
+          type: boolean
+        disposal_tip:
+          type: string
+        confidence:
+          type: string
+          enum:
+            - high
+            - medium
+            - low
+        india_specific_note:
+          type: string
+      required:
+        - item
+        - category
+        - bin_color
+        - recyclable
+        - disposal_tip
+        - confidence
+        - india_specific_note
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

@@ -8,3 +8,59 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ClassifyRequest {
+  /** Text description of the waste item */
+  text?: string;
+  /** Base64-encoded image of the waste item */
+  imageBase64?: string;
+  /** MIME type of the image (e.g. image/jpeg) */
+  mimeType?: string;
+  /** City for location-specific disposal rules */
+  city?: string;
+}
+
+export type ClassifyResultCategory =
+  (typeof ClassifyResultCategory)[keyof typeof ClassifyResultCategory];
+
+export const ClassifyResultCategory = {
+  Wet_Waste: "Wet Waste",
+  Dry_Waste: "Dry Waste",
+  Hazardous_Waste: "Hazardous Waste",
+  "E-Waste": "E-Waste",
+  Sanitary_Waste: "Sanitary Waste",
+  Garden_Waste: "Garden Waste",
+} as const;
+
+export type ClassifyResultBinColor =
+  (typeof ClassifyResultBinColor)[keyof typeof ClassifyResultBinColor];
+
+export const ClassifyResultBinColor = {
+  Green: "Green",
+  Blue: "Blue",
+  Red: "Red",
+  Black: "Black",
+} as const;
+
+export type ClassifyResultConfidence =
+  (typeof ClassifyResultConfidence)[keyof typeof ClassifyResultConfidence];
+
+export const ClassifyResultConfidence = {
+  high: "high",
+  medium: "medium",
+  low: "low",
+} as const;
+
+export interface ClassifyResult {
+  item: string;
+  category: ClassifyResultCategory;
+  bin_color: ClassifyResultBinColor;
+  recyclable: boolean;
+  disposal_tip: string;
+  confidence: ClassifyResultConfidence;
+  india_specific_note: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
