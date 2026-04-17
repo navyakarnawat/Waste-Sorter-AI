@@ -4,7 +4,8 @@ import Anthropic from "@anthropic-ai/sdk";
 const classifyRouter = Router();
 
 const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
+  apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
 });
 
 const SYSTEM_PROMPT = `You are an expert in Indian municipal solid waste management. Classify the given waste item for an Indian household. Consider city-specific rules where relevant. Respond ONLY in raw JSON (no markdown, no backticks) with exactly these fields:
